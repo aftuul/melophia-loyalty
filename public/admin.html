@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#5A1B35" />
+  <title>MELOPHIA — Admin &amp; Kasir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell admin-shell">
+    <!-- ==================== ADMIN LOGIN SCREEN ==================== -->
+    <section id="admin-login-screen" class="screen auth-screen">
+      <div class="auth-hero">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.65"/>
+            <path d="M24 10C26.5 16.5 31.5 21.5 38 24C31.5 26.5 26.5 31.5 24 38C21.5 31.5 16.5 26.5 10 24C16.5 21.5 21.5 16.5 24 10Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <p class="brand-kicker">PORTAL KASIR &amp; ADMIN</p>
+        <h1 class="brand-title">MELOPHIA</h1>
+        <p class="brand-tagline">Kelola pemberian stamp, kode klaim, dan penukaran voucher pelanggan.</p>
+      </div>
+
+      <div class="auth-card">
+        <form id="admin-login-form" class="form-stack" autocomplete="off">
+          <div class="input-group">
+            <label for="admin-username">Username Kasir</label>
+            <input type="text" id="admin-username" placeholder="admin" required />
+          </div>
+          <div class="input-group">
+            <label for="admin-password">Password</label>
+            <input type="password" id="admin-password" placeholder="Masukkan password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Masuk Panel Kasir</button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        <a href="/" class="admin-entry-link">&larr; Kembali ke Halaman Pelanggan</a>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN DASHBOARD SCREEN ==================== -->
+    <div id="admin-main-screen" class="main-screen hidden">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="topbar-logo">MELOPHIA</span>
+          <span class="topbar-subtitle">Mode Admin / Kasir</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-admin-refresh" class="icon-pill">Refresh</button>
+          <button type="button" id="btn-admin-logout" class="icon-pill">Keluar</button>
+        </div>
+      </header>
+
+      <main class="content-area admin-content">
+        <!-- Stats Overview -->
+        <div class="stats-strip stats-4">
+          <div class="stat-box">
+            <span class="stat-label">Total Member</span>
+            <strong class="stat-value" id="adm-stat-members">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Total Stamp</span>
+            <strong class="stat-value" id="adm-stat-stamps">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Voucher Aktif</span>
+            <strong class="stat-value" id="adm-stat-active-v">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Voucher Ditukar</span>
+            <strong class="stat-value" id="adm-stat-used-v">0</strong>
+          </div>
+        </div>
+
+        <!-- Admin Navigation Tabs -->
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab-btn active" data-adm-tab="adm-tab-stamp">Beri Stamp</button>
+          <button type="button" class="admin-tab-btn" data-adm-tab="adm-tab-voucher">Voucher &amp; Kode</button>
+          <button type="button" class="admin-tab-btn" data-adm-tab="adm-tab-history">Riwayat Toko</button>
+        </div>
+
+        <!-- ========== ADMIN TAB 1: BERI STAMP ========== -->
+        <section id="adm-tab-stamp" class="tab-panel active">
+          <!-- Selected Member Stamp Form -->
+          <div class="panel-card">
+            <h3>1. Pilih Member &amp; Input Belanja</h3>
+            <div id="selected-member-empty" class="empty-state" style="margin-bottom: 12px;">
+              Pilih member dari daftar di bawah (atau cari berdasarkan No. HP / ID Member).
+            </div>
+
+            <div id="selected-member-box" class="selected-member-box hidden">
+              <div>
+                <strong id="sel-member-name">-</strong>
+                <span id="sel-member-meta">-</span>
+              </div>
+              <span class="member-stamp-pill" id="sel-member-stamps">0 / 10</span>
+            </div>
+
+            <form id="admin-stamp-form" class="form-stack">
+              <div class="input-group">
+                <label for="adm-tx-amount">Total Belanja (Min. Rp 15.000)</label>
+                <div class="phone-input-wrap">
+                  <span class="phone-prefix">Rp</span>
+                  <input
+                    type="number"
+                    id="adm-tx-amount"
+                    placeholder="15000"
+                    min="0"
+                    step="500"
+                    inputmode="numeric"
+                    required
+                  />
+                </div>
+                <div class="quick-amounts">
+                  <button type="button" class="chip-btn" data-adm-amount="12000">12rb</button>
+                  <button type="button" class="chip-btn" data-adm-amount="15000">15rb</button>
+                  <button type="button" class="chip-btn" data-adm-amount="30000">30rb</button>
+                  <button type="button" class="chip-btn" data-adm-amount="45000">45rb</button>
+                </div>
+              </div>
+
+              <div class="toggle-row">
+                <label for="adm-toggle-multiple" class="toggle-label">
+                  <strong>Berlaku kelipatan Rp 15.000?</strong>
+                  <span>Aktifkan jika Rp 30.000 = 2 stamp</span>
+                </label>
+                <input type="checkbox" id="adm-toggle-multiple" class="toggle-switch" />
+              </div>
+
+              <div id="adm-calc-preview" class="calc-preview">
+                Pilih member lalu masukkan nominal minimal <strong>Rp 15.000</strong>.
+              </div>
+
+              <button type="submit" id="btn-adm-give-stamp" class="btn btn-primary btn-full" disabled>
+                Berikan Stamp ke Member
+              </button>
+            </form>
+
+            <!-- Active Vouchers of Selected Member -->
+            <div id="sel-member-vouchers-wrap" class="hidden" style="margin-top: 16px;">
+              <div class="subsection-head">
+                <h3>Voucher Aktif Member Ini</h3>
+              </div>
+              <div id="sel-member-vouchers" class="voucher-list"></div>
+            </div>
+          </div>
+
+          <!-- Search & Member List -->
+          <div class="panel-card">
+            <h3>2. Daftar Member Melophia</h3>
+            <div class="input-group" style="margin-bottom: 12px;">
+              <input
+                type="search"
+                id="adm-search-member"
+                class="search-input"
+                placeholder="Cari nama, nomor HP, atau MLP-XXXX..."
+              />
+            </div>
+            <div id="adm-member-list" class="member-list"></div>
+          </div>
+        </section>
+
+        <!-- ========== ADMIN TAB 2: VOUCHER & KODE KLAIM ========== -->
+        <section id="adm-tab-voucher" class="tab-panel">
+          <div class="panel-card">
+            <h3>Tukar Voucher Pelanggan</h3>
+            <p class="sheet-desc">
+              Masukkan kode voucher dari HP pelanggan (contoh: <strong>V10K-XXXXX</strong> atau <strong>FREE-XXXXX</strong>) untuk konfirmasi penukaran.
+            </p>
+            <form id="adm-redeem-form" class="form-stack">
+              <input
+                type="text"
+                id="adm-voucher-code"
+                class="code-input"
+                placeholder="V10K-XXXXX"
+                maxlength="14"
+                required
+              />
+              <button type="submit" class="btn btn-primary btn-full">Verifikasi &amp; Tukar Voucher</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <h3>Buat Kode Klaim Sekali Pakai</h3>
+            <p class="sheet-desc">
+              Opsional: Buat kode klaim untuk diberikan ke pelanggan agar mereka bisa input sendiri di menu <em>Kode Klaim</em>.
+            </p>
+            <form id="adm-gencode-form" class="form-stack">
+              <div class="input-group">
+                <label for="adm-code-amount">Nominal Transaksi (Min. Rp 15.000)</label>
+                <div class="phone-input-wrap">
+                  <span class="phone-prefix">Rp</span>
+                  <input type="number" id="adm-code-amount" value="15000" min="15000" step="500" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-berry btn-full">Buat Kode Klaim Baru</button>
+            </form>
+
+            <div id="adm-recent-codes" class="voucher-list" style="margin-top: 14px;"></div>
+          </div>
+        </section>
+
+        <!-- ========== ADMIN TAB 3: RIWAYAT TOKO ========== -->
+        <section id="adm-tab-history" class="tab-panel">
+          <div class="panel-card">
+            <h3>Riwayat Transaksi Terbaru</h3>
+            <div id="adm-history-list" class="history-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

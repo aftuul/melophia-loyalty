@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#5A1B35" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MELOPHIA — Loyalty Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== AUTH / LOGIN SCREEN ==================== -->
+    <section id="auth-screen" class="screen auth-screen">
+      <div class="auth-hero">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.65"/>
+            <path d="M24 10C26.5 16.5 31.5 21.5 38 24C31.5 26.5 26.5 31.5 24 38C21.5 31.5 16.5 26.5 10 24C16.5 21.5 21.5 16.5 24 10Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <p class="brand-kicker">LOYALTY REWARDS</p>
+        <h1 class="brand-title">MELOPHIA</h1>
+        <p class="brand-tagline">Kumpulkan stamp di setiap kunjungan, nikmati diskon &amp; produk gratis spesial.</p>
+      </div>
+
+      <div class="auth-card">
+        <!-- Step 1: Phone Number -->
+        <form id="phone-check-form" class="form-stack" autocomplete="off">
+          <div class="input-group">
+            <label for="input-phone">Nomor WhatsApp / HP</label>
+            <div class="phone-input-wrap">
+              <span class="phone-prefix">+62</span>
+              <input
+                type="tel"
+                id="input-phone"
+                placeholder="812 3456 7890"
+                inputmode="numeric"
+                required
+              />
+            </div>
+            <small class="input-hint">Cukup pakai nomor HP untuk masuk atau daftar member baru.</small>
+          </div>
+          <button type="submit" id="btn-check-phone" class="btn btn-primary btn-full">
+            Lanjutkan
+          </button>
+        </form>
+
+        <!-- Step 2A: Existing Member Login (PIN only) -->
+        <form id="pin-login-form" class="form-stack hidden" autocomplete="off">
+          <div class="step-banner">
+            <div>
+              <strong id="returning-greeting">Halo kembali!</strong>
+              <span id="returning-phone-label">+62 812-xxxx</span>
+            </div>
+            <button type="button" class="btn-link" data-reset-auth>Ganti No.</button>
+          </div>
+
+          <div class="input-group">
+            <label for="input-login-pin">Masukkan PIN 4 Digit Kamu</label>
+            <input
+              type="password"
+              id="input-login-pin"
+              class="pin-input"
+              placeholder="••••"
+              inputmode="numeric"
+              maxlength="4"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            Masuk ke Kartu Saya
+          </button>
+        </form>
+
+        <!-- Step 2B: New Member Register (Name + Create 4-digit PIN) -->
+        <form id="register-form" class="form-stack hidden" autocomplete="off">
+          <div class="step-banner">
+            <div>
+              <strong>Daftar Member Baru</strong>
+              <span id="register-phone-label">+62 812-xxxx</span>
+            </div>
+            <button type="button" class="btn-link" data-reset-auth>Ganti No.</button>
+          </div>
+
+          <div class="input-group">
+            <label for="input-reg-name">Nama Panggilan</label>
+            <input
+              type="text"
+              id="input-reg-name"
+              placeholder="Contoh: Nadia"
+              maxlength="32"
+              required
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="input-reg-pin">Buat PIN 4 Digit (untuk masuk lagi nanti)</label>
+            <input
+              type="password"
+              id="input-reg-pin"
+              class="pin-input"
+              placeholder="••••"
+              inputmode="numeric"
+              maxlength="4"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">
+            Daftar &amp; Buat Kartu
+          </button>
+        </form>
+      </div>
+
+      <div class="auth-footer">
+        <span>Sesi login tersimpan otomatis di HP kamu selama 30 hari.</span>
+        <a href="/admin" class="admin-entry-link">Masuk Mode Admin / Kasir &rarr;</a>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN APP SCREEN ==================== -->
+    <div id="main-screen" class="main-screen hidden">
+      <!-- Top App Bar -->
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="topbar-logo">MELOPHIA</span>
+          <span class="topbar-subtitle" id="header-greeting">Halo, Member</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-refresh" class="icon-pill" title="Perbarui data stamp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Content Area -->
+      <main class="content-area">
+        <!-- ========== TAB 1: KARTU (HOME) ========== -->
+        <section id="tab-card" class="tab-panel active" aria-label="Kartu Loyalty">
+          <div class="loyalty-card" id="loyalty-card-el">
+            <div class="card-pattern" aria-hidden="true"></div>
+            <div class="card-header">
+              <div>
+                <p class="card-eyebrow">MELOPHIA MEMBER CARD</p>
+                <h2 class="card-member-name" id="card-member-name">Member</h2>
+              </div>
+              <div class="card-id-badge">
+                <span class="id-label">ID</span>
+                <span id="card-member-id">MLP-0000</span>
+              </div>
+            </div>
+
+            <div class="stamp-grid" id="stamp-grid" aria-label="Progres Stamp"></div>
+
+            <div class="card-footer">
+              <div class="progress-text-row">
+                <span id="stamp-count-label"><strong>0</strong> / 10 Stamp</span>
+                <span id="next-reward-hint">5 stamp lagi: Diskon Rp 10.000</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row action-row-single">
+            <button type="button" id="btn-claim-code" class="action-tile action-tile-primary">
+              <div class="action-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6Z"/>
+                  <path d="M9 12h6M12 9v6"/>
+                </svg>
+              </div>
+              <div class="action-text">
+                <strong>Masukkan Kode Klaim</strong>
+                <span>Input kode dari kasir untuk tambah stamp</span>
+              </div>
+            </button>
+          </div>
+
+          <div id="ready-voucher-banner" class="voucher-alert hidden">
+            <div class="voucher-alert-icon">🎁</div>
+            <div class="voucher-alert-body">
+              <strong id="ready-voucher-title">Kamu punya Hadiah siap tukar!</strong>
+              <p>Tunjukkan kode voucher di tab Hadiah kepada kasir.</p>
+            </div>
+            <button type="button" class="btn-link" data-jump-tab="tab-rewards">Lihat</button>
+          </div>
+
+          <div class="info-banner">
+            <div class="info-banner-head">
+              <span class="info-pill">Aturan Loyalty</span>
+              <span class="min-spend-tag">Min. Rp 15.000</span>
+            </div>
+            <ul class="rule-list">
+              <li>Minimal belanja <strong>Rp 15.000</strong> mendapat <strong>1 Stamp</strong>.</li>
+              <li><strong>5 Stamp</strong>: Gratis <em>Voucher Diskon Rp 10.000</em>.</li>
+              <li><strong>10 Stamp</strong>: Gratis <em>1 Produk Pilihan (maks. Rp 30.000)</em>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ========== TAB 2: HADIAH (REWARDS) ========== -->
+        <section id="tab-rewards" class="tab-panel" aria-label="Hadiah dan Voucher">
+          <div class="section-head">
+            <h2>Hadiah &amp; Voucher</h2>
+            <p>Tunjukkan kode voucher ke kasir Melophia saat transaksi.</p>
+          </div>
+
+          <div class="subsection">
+            <div class="subsection-head">
+              <h3>Voucher Saya</h3>
+              <span class="count-pill" id="voucher-count-pill">0</span>
+            </div>
+            <div id="active-vouchers-list" class="voucher-list"></div>
+          </div>
+
+          <div class="subsection">
+            <div class="subsection-head">
+              <h3>Target Hadiah Kartu</h3>
+            </div>
+            <div class="milestone-list" id="milestone-list"></div>
+          </div>
+        </section>
+
+        <!-- ========== TAB 3: RIWAYAT (HISTORY) ========== -->
+        <section id="tab-history" class="tab-panel" aria-label="Riwayat Transaksi">
+          <div class="section-head">
+            <h2>Riwayat Stamp</h2>
+            <p>Catatan belanja dan hadiah kamu di Melophia.</p>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-box">
+              <span class="stat-label">Total Stamp</span>
+              <strong class="stat-value" id="stat-total-stamps">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Kartu Selesai</span>
+              <strong class="stat-value" id="stat-completed-cards">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Total Belanja</span>
+              <strong class="stat-value" id="stat-total-spend">Rp 0</strong>
+            </div>
+          </div>
+
+          <div id="history-list" class="history-list"></div>
+        </section>
+
+        <!-- ========== TAB 4: PROFIL & PANDUAN ========== -->
+        <section id="tab-guide" class="tab-panel" aria-label="Panduan dan Profil">
+          <div class="section-head">
+            <h2>Cara Kerja &amp; Profil</h2>
+            <p>Alur mengumpulkan stamp di toko Melophia.</p>
+          </div>
+
+          <div class="steps-card">
+            <h3>3 Langkah Mudah</h3>
+            <ol class="flow-steps">
+              <li>
+                <span class="step-num">1</span>
+                <div>
+                  <strong>Belanja Min. Rp 15.000</strong>
+                  <p>Setiap pembelian minimal Rp 15.000 di Melophia berhak mendapat 1 Stamp.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div>
+                  <strong>Sebutkan No. HP atau Input Kode Klaim</strong>
+                  <p>Kasir menambahkan stamp langsung lewat nomor HP kamu, atau memberikan Kode Klaim untuk diinput.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div>
+                  <strong>Tukar Hadiah 5 &amp; 10 Stamp</strong>
+                  <p>Dapatkan Diskon Rp 10.000 di stamp ke-5 dan Produk Pilihan maks. Rp 30.000 di stamp ke-10.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="profile-card">
+            <h3>Informasi Member</h3>
+            <div class="profile-row">
+              <span>Nama</span>
+              <strong id="profile-name">-</strong>
+            </div>
+            <div class="profile-row">
+              <span>Nomor HP</span>
+              <strong id="profile-phone">-</strong>
+            </div>
+            <div class="profile-row">
+              <span>Member ID</span>
+              <strong id="profile-id">-</strong>
+            </div>
+            <div class="profile-actions">
+              <a href="/admin" class="btn btn-soft btn-full">Buka Mode Admin / Kasir</a>
+              <button type="button" id="btn-logout" class="btn btn-outline-danger btn-full">
+                Keluar Akun
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-item active" data-tab="tab-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="3"/>
+            <path d="M2 10h20"/>
+          </svg>
+          <span>Kartu</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-rewards">
+          <div class="nav-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/>
+              <rect x="2" y="7" width="20" height="5" rx="1"/>
+              <path d="M12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z"/>
+            </svg>
+            <span id="nav-reward-dot" class="nav-badge hidden"></span>
+          </div>
+          <span>Hadiah</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          <span>Riwayat</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>
+          </svg>
+          <span>Profil</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== MODAL: CLAIM CODE ==================== -->
+    <div id="modal-claim" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-claim-title">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="modal-claim-title">Masukkan Kode Klaim</h3>
+          <button type="button" class="btn-close" data-close-modal>&times;</button>
+        </div>
+        <p class="sheet-desc">
+          Masukkan kode sekali pakai yang diberikan kasir setelah belanja minimal <strong>Rp 15.000</strong>.
+        </p>
+        <form id="claim-code-form" class="form-stack">
+          <input
+            type="text"
+            id="input-claim-code"
+            class="code-input"
+            placeholder="Contoh: ML7K4P"
+            maxlength="10"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary btn-full">Klaim Stamp Sekarang</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: SHOW VOUCHER TO CASHIER ==================== -->
+    <div id="modal-voucher" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-voucher-title">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="modal-voucher-title">Tunjukkan ke Kasir</h3>
+          <button type="button" class="btn-close" data-close-modal>&times;</button>
+        </div>
+        <div class="voucher-ticket">
+          <span class="ticket-badge">MELOPHIA REWARD</span>
+          <h4 id="ticket-title">Voucher Diskon Rp 10.000</h4>
+          <p id="ticket-desc">Potongan langsung untuk transaksi berikutnya.</p>
+          <div class="ticket-code-box">
+            <span class="ticket-code-label">KODE VOUCHER</span>
+            <strong id="ticket-code">V10K-XXXXX</strong>
+          </div>
+        </div>
+        <p class="sheet-desc center-text">
+          Tunjukkan kode voucher ini kepada kasir Melophia. Kasir akan memverifikasi dan menukarkannya melalui panel kasir.
+        </p>
+        <button type="button" class="btn btn-soft btn-full" data-close-modal>Tutup</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
