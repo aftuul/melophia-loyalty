@@ -335,6 +335,54 @@
       }
     });
 
+    // Quick initial stamps chips (Tambah Member tab)
+    document.querySelectorAll('[data-init-stamps]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.getElementById('adm-new-stamps').value = chip.dataset.initStamps;
+      });
+    });
+
+    // Create Member form (Pelanggan lama / baru)
+    document.getElementById('adm-create-member-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-adm-create-member');
+      const name = document.getElementById('adm-new-name').value.trim();
+      const phone = document.getElementById('adm-new-phone').value.trim();
+      const pin = document.getElementById('adm-new-pin').value.trim();
+      const initialStamps = Number(document.getElementById('adm-new-stamps').value || 0);
+      const note = document.getElementById('adm-new-note').value.trim();
+
+      btn.disabled = true;
+      try {
+        const res = await api('/api/admin/create-member', {
+          method: 'POST',
+          body: JSON.stringify({ name, phone, pin, initialStamps, note })
+        });
+
+        document.getElementById('adm-create-member-form').reset();
+        document.getElementById('adm-new-stamps').value = '1';
+
+        const resultBox = document.getElementById('adm-created-result');
+        document.getElementById('adm-created-title').textContent =
+          `${res.member.name} (${res.member.memberCode}) terdaftar!`;
+        const rewardText =
+          res.unlockedRewards && res.unlockedRewards.length > 0
+            ? ` • 🎁 Voucher terbuka: ${res.unlockedRewards[0].title}`
+            : '';
+        document.getElementById('adm-created-detail').textContent =
+          `PIN Login: ${res.pinUsed} • Stamp saat ini: ${res.member.stamps}/10${rewardText}`;
+        resultBox.classList.remove('hidden');
+
+        selectedMemberId = res.member.id;
+        await loadOverview(document.getElementById('adm-search-member').value.trim());
+        showToast(`Member ${res.member.name} berhasil ditambahkan (PIN: ${res.pinUsed}).`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     // Quick redeem from selected member's vouchers
     document.getElementById('sel-member-vouchers').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-quick-redeem]');

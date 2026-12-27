@@ -643,6 +643,68 @@ export default async function handler(req, res) {
       });
     }
 
+    if (pathname === '/api/admin/create-member' && method === 'POST') {
+      const sess = await getSession(sb, req, 'melophia_admin', 'admin');
+      if (!sess) return sendJson(res, 401, { error: 'Akses khusus kasir/admin.' });
+
+      const body = await readJsonBody(req);
+      const phone = sanitizePhone(body.phone);
+      const name = String(body.name || '').trim();
+      let pin = String(body.pin || '').trim();
+      const initialStamps = Math.max(0, Math.min(50, Math.floor(Number(body.initialStamps || 0))));
+      const note = String(body.note || '').trim();
+
+      if (phone.length < 9) return sendJson(res, 400, { error: 'Nomor HP minimal 9 digit.' });
+      if (name.length < 2) return sendJson(res, 400, { error: 'Nama pelanggan minimal 2 huruf.' });
+
+      if (!pin) {
+        pin = phone.slice(-4).padStart(4, '0');
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        return sendJson(res, 400, { error: 'PIN harus berupa 4 angka (atau kosongkan untuk otomatis 4 digit terakhir No. HP).' });
+      }
+
+      const { data: exists } = await sb.from('members').select('id').eq('phone', phone).maybeSingle();
+      if (exists) {
+        return sendJson(res, 409, { error: 'Nomor HP ini sudah terdaftar sebagai member.' });
+      }
+
+      const memberCode = await generateUniqueMemberCode(sb);
+      const { data: inserted, error: insErr } = await sb
+        .from('members')
+        .insert({
+          member_code: memberCode,
+          phone,
+          name,
+          pin_hash: hashSecret(pin),
+          created_at: Date.now()
+        })
+        .select('id')
+        .single();
+
+      if (insErr) throw new Error(insErr.message);
+
+      const memberId = Number(inserted.id);
+      let unlockedRewards = [];
+      let memberPayload;
+
+      if (initialStamps > 0) {
+        const estimatedAmount = initialStamps * MIN_PURCHASE;
+        const sourceLabel = note ? `Riwayat sebelumnya: ${note}` : 'Riwayat pembelian sebelumnya (Admin)';
+        const awarded = await awardStampsToMember(sb, memberId, initialStamps, estimatedAmount, sourceLabel);
+        memberPayload = awarded.member;
+        unlockedRewards = awarded.unlockedRewards;
+      } else {
+        memberPayload = await getMemberPayload(sb, memberId);
+      }
+
+      return sendJson(res, 201, {
+        member: memberPayload,
+        pinUsed: pin,
+        unlockedRewards
+      });
+    }
+
     if (pathname === '/api/admin/give-stamp' && method === 'POST') {
       const sess = await getSession(sb, req, 'melophia_admin', 'admin');
       if (!sess) return sendJson(res, 401, { error: 'Akses khusus kasir/admin.' });

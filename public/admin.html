@@ -82,6 +82,7 @@
         <!-- Admin Navigation Tabs -->
         <div class="admin-tabs">
           <button type="button" class="admin-tab-btn active" data-adm-tab="adm-tab-stamp">Beri Stamp</button>
+          <button type="button" class="admin-tab-btn" data-adm-tab="adm-tab-add">Tambah Member</button>
           <button type="button" class="admin-tab-btn" data-adm-tab="adm-tab-voucher">Voucher &amp; Kode</button>
           <button type="button" class="admin-tab-btn" data-adm-tab="adm-tab-history">Riwayat Toko</button>
         </div>
@@ -167,7 +168,97 @@
           </div>
         </section>
 
-        <!-- ========== ADMIN TAB 2: VOUCHER & KODE KLAIM ========== -->
+        <!-- ========== ADMIN TAB 2: TAMBAH MEMBER (PELANGGAN LAMA / BARU) ========== -->
+        <section id="adm-tab-add" class="tab-panel">
+          <div class="panel-card">
+            <h3>Tambah Pelanggan / Member</h3>
+            <p class="sheet-desc">
+              Daftarkan pelanggan yang sudah pernah beli sebelumnya (bisa langsung isi jumlah stamp awal).
+            </p>
+
+            <div id="adm-created-result" class="voucher-alert hidden" style="margin-bottom: 14px;">
+              <div class="voucher-alert-icon">✅</div>
+              <div class="voucher-alert-body">
+                <strong id="adm-created-title">Member berhasil ditambahkan!</strong>
+                <p id="adm-created-detail">-</p>
+              </div>
+            </div>
+
+            <form id="adm-create-member-form" class="form-stack" autocomplete="off">
+              <div class="input-group">
+                <label for="adm-new-name">Nama Pelanggan</label>
+                <input
+                  type="text"
+                  id="adm-new-name"
+                  placeholder="Contoh: Rina Sari"
+                  maxlength="32"
+                  required
+                />
+              </div>
+
+              <div class="input-group">
+                <label for="adm-new-phone">Nomor WhatsApp / HP</label>
+                <div class="phone-input-wrap">
+                  <span class="phone-prefix">+62</span>
+                  <input
+                    type="tel"
+                    id="adm-new-phone"
+                    placeholder="812 3456 7890"
+                    inputmode="numeric"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="adm-new-pin">PIN Login Pelanggan (Opsional, 4 angka)</label>
+                <input
+                  type="text"
+                  id="adm-new-pin"
+                  placeholder="Kosongkan = 4 angka terakhir No. HP"
+                  inputmode="numeric"
+                  maxlength="4"
+                />
+                <small class="input-hint">Pelanggan pakai No. HP + PIN ini saat buka website loyalty.</small>
+              </div>
+
+              <div class="input-group">
+                <label for="adm-new-stamps">Stamp Awal (Pembelian Sebelumnya)</label>
+                <input
+                  type="number"
+                  id="adm-new-stamps"
+                  value="1"
+                  min="0"
+                  max="50"
+                  inputmode="numeric"
+                />
+                <div class="quick-amounts">
+                  <button type="button" class="chip-btn" data-init-stamps="1">1 Stamp</button>
+                  <button type="button" class="chip-btn" data-init-stamps="2">2 Stamp</button>
+                  <button type="button" class="chip-btn" data-init-stamps="3">3 Stamp</button>
+                  <button type="button" class="chip-btn" data-init-stamps="5">5 Stamp</button>
+                </div>
+                <small class="input-hint">Jika diisi 5 atau 10, voucher hadiah otomatis langsung terbuka.</small>
+              </div>
+
+              <div class="input-group">
+                <label for="adm-new-note">Catatan (Opsional)</label>
+                <input
+                  type="text"
+                  id="adm-new-note"
+                  placeholder="Contoh: Sudah beli 3x minggu lalu"
+                  maxlength="60"
+                />
+              </div>
+
+              <button type="submit" id="btn-adm-create-member" class="btn btn-primary btn-full">
+                Simpan &amp; Daftarkan Member
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ========== ADMIN TAB 3: VOUCHER & KODE KLAIM ========== -->
         <section id="adm-tab-voucher" class="tab-panel">
           <div class="panel-card">
             <h3>Tukar Voucher Pelanggan</h3>
