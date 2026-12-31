@@ -70,7 +70,7 @@
 
   function launchConfetti() {
     const layer = document.getElementById('confetti-layer');
-    const colors = ['#D9467A', '#FF9EBB', '#5A1B35', '#FFD6E5', '#2D7D59'];
+    const colors = ['#FF3E9D', '#FF69B4', '#FF8DC7', '#FFB8DC', '#4A1230'];
     for (let i = 0; i < 32; i++) {
       const piece = document.createElement('span');
       piece.className = 'confetti-piece';
@@ -133,14 +133,23 @@
       if (isStamped) slot.classList.add('stamped');
       if (animateLast && isStamped && i === member.stamps - 1) slot.classList.add('stamp-pop');
 
+      const isMilestone = Boolean(milestone);
       if (isStamped) {
-        slot.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2.5C13.7 7.1 16.9 10.3 21.5 12C16.9 13.7 13.7 16.9 12 21.5C10.3 16.9 7.1 13.7 2.5 12C7.1 10.3 10.3 7.1 12 2.5Z"/>
-          </svg>
-        `;
+        slot.innerHTML = isMilestone
+          ? `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+             </svg>`
+          : `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+             </svg>`;
       } else {
-        slot.innerHTML = `<span class="slot-num">${slotNum}</span>`;
+        slot.innerHTML = isMilestone
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+             </svg>`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+               <path d="M12 20.5l-1.3-1.18C5.6 14.7 2.5 11.9 2.5 8.5 2.5 5.7 4.7 3.5 7.5 3.5c1.6 0 3.1.75 4.5 2 1.4-1.25 2.9-2 4.5-2 2.8 0 5 2.2 5 5 0 3.4-3.1 6.2-8.2 10.82L12 20.5z"/>
+             </svg>`;
       }
 
       if (milestone) {
