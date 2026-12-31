@@ -4,8 +4,12 @@
    ========================================================================== */
 
 :root {
-  --sf-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
-  --sf-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --sf-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, -apple-system-ui, sans-serif;
+  --sf-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+
+  --ios-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ios-decel: cubic-bezier(0.22, 1, 0.36, 1);
 
   --pink-hot: #FF3E9D;
   --pink-bubble: #FF69B4;
@@ -47,6 +51,9 @@ html, body {
   color: var(--berry-deep);
   font-family: var(--sf-font);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.012em;
   font-size: 14.5px;
   line-height: 1.45;
   min-height: 100dvh;
@@ -79,6 +86,7 @@ html, body {
   top: -70px;
   left: -60px;
   background: radial-gradient(circle, #FF3E9D 0%, rgba(255, 62, 157, 0) 70%);
+  animation: auraDrift1 14s ease-in-out infinite alternate;
 }
 
 .aura-2 {
@@ -87,6 +95,7 @@ html, body {
   top: 30%;
   right: -90px;
   background: radial-gradient(circle, #FF8DC7 0%, rgba(255, 141, 199, 0) 70%);
+  animation: auraDrift2 18s ease-in-out infinite alternate;
 }
 
 .aura-3 {
@@ -95,6 +104,22 @@ html, body {
   bottom: -60px;
   left: 15%;
   background: radial-gradient(circle, #FF5CA8 0%, rgba(255, 92, 168, 0) 70%);
+  animation: auraDrift3 16s ease-in-out infinite alternate;
+}
+
+@keyframes auraDrift1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(26px, 20px) scale(1.08); }
+}
+
+@keyframes auraDrift2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-24px, 28px) scale(1.06); }
+}
+
+@keyframes auraDrift3 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(20px, -24px) scale(1.1); }
 }
 
 /* ==================== MOBILE APP SHELL ==================== */
@@ -539,16 +564,30 @@ html, body {
 
 .tab-panel {
   display: none;
-  animation: fadeUp 0.25s ease;
 }
 
 .tab-panel.active {
   display: block;
+  animation: iosPanelIn 0.38s var(--ios-decel) both;
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+.tab-panel.active > * {
+  animation: iosCascadeIn 0.42s var(--ios-decel) both;
+}
+
+.tab-panel.active > *:nth-child(1) { animation-delay: 0.02s; }
+.tab-panel.active > *:nth-child(2) { animation-delay: 0.06s; }
+.tab-panel.active > *:nth-child(3) { animation-delay: 0.1s; }
+.tab-panel.active > *:nth-child(4) { animation-delay: 0.14s; }
+
+@keyframes iosPanelIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes iosCascadeIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* ==================== MELOPHIA PASS — FOLDER-TABBED HERO CARD ==================== */
@@ -583,6 +622,27 @@ html, body {
   border: 1.5px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 16px 34px rgba(255, 62, 157, 0.28), inset 0 2px 12px rgba(255, 255, 255, 0.45);
   overflow: hidden;
+  transition: transform 0.35s var(--ios-spring);
+}
+
+.loyalty-card::after {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 58%
+  );
+  transform: translateX(-60%);
+  animation: cardShimmer 6.5s var(--ios-ease) infinite;
+  pointer-events: none;
+}
+
+@keyframes cardShimmer {
+  0%, 72% { transform: translateX(-65%); }
+  100% { transform: translateX(65%); }
 }
 
 .loyalty-card-inner {
@@ -1417,11 +1477,28 @@ html, body {
   box-shadow: 0 14px 36px rgba(255, 62, 157, 0.22), 0 2px 10px rgba(74, 18, 48, 0.08);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  gap: 0;
   z-index: 30;
+  overflow: visible;
+}
+
+.dock-pill {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  height: calc(100% - 12px);
+  width: calc((100% - 12px) / 4);
+  border-radius: 22px;
+  background: var(--grad-primary);
+  box-shadow: 0 6px 18px rgba(255, 62, 157, 0.38);
+  transition: transform 0.46s var(--ios-spring);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .nav-item {
+  position: relative;
+  z-index: 1;
   background: transparent;
   border: none;
   border-radius: 22px;
@@ -1436,18 +1513,71 @@ html, body {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+  transition: color 0.25s ease, transform 0.2s var(--ios-spring);
+}
+
+.nav-item:active {
+  transform: scale(0.92);
 }
 
 .nav-item svg {
   width: 20px;
   height: 20px;
+  transition: transform 0.35s var(--ios-spring);
 }
 
 .nav-item.active {
-  background: var(--grad-primary);
   color: #FFF;
-  box-shadow: 0 6px 18px rgba(255, 62, 157, 0.38);
+}
+
+.nav-item.active svg {
+  animation: iosIconBounce 0.44s var(--ios-spring);
+}
+
+@keyframes iosIconBounce {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.18) translateY(-1.5px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.dock-ripple {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translate(-50%, -50%) scale(0);
+  animation: dockRipple 0.5s var(--ios-decel) forwards;
+  pointer-events: none;
+}
+
+@keyframes dockRipple {
+  to {
+    transform: translate(-50%, -50%) scale(5.5);
+    opacity: 0;
+  }
+}
+
+.burst-particle {
+  position: fixed;
+  z-index: 95;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--pink-hot);
+  animation: burstFly 0.72s var(--ios-decel) forwards;
+}
+
+@keyframes burstFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.15) rotate(var(--br));
+  }
 }
 
 .nav-icon-wrap {
@@ -1478,21 +1608,29 @@ html, body {
   inset: 0;
   z-index: 50;
   background: rgba(74, 18, 48, 0.42);
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  animation: backdropFade 0.24s ease;
+}
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .bottom-sheet {
   width: 100%;
   max-width: 448px;
   background: rgba(255, 248, 251, 0.96);
-  backdrop-filter: blur(22px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border-top: 1.5px solid rgba(255, 255, 255, 0.9);
-  border-radius: 28px 28px 0 0;
+  border-radius: 30px 30px 0 0;
   padding: 12px 20px calc(26px + var(--safe-bottom));
-  animation: slideUp 0.26s cubic-bezier(0.34, 1.2, 0.64, 1);
+  animation: slideUp 0.38s var(--ios-ease);
   max-height: 90dvh;
   overflow-y: auto;
 }

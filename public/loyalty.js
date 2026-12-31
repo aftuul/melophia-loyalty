@@ -290,14 +290,60 @@
     document.getElementById('profile-id').textContent = member.memberCode;
   }
 
-  // -------------------- NAVIGATION & MODALS --------------------
-  function switchTab(tabId) {
+  // -------------------- NAVIGATION & MODALS (iOS MOTION) --------------------
+  function spawnDockEffects(btn, evt) {
+    if (!btn) return;
+    // Soft ripple inside dock button
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'dock-ripple';
+    ripple.style.left = evt && evt.clientX ? `${evt.clientX - rect.left}px` : '50%';
+    ripple.style.top = evt && evt.clientY ? `${evt.clientY - rect.top}px` : '50%';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 520);
+
+    // Cute heart & sparkle burst particles (melophia.vercel.app style)
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const symbols = ['♥', '✦', '♥', '✧', '♥'];
+    symbols.forEach((sym, idx) => {
+      const p = document.createElement('span');
+      p.className = 'burst-particle';
+      p.textContent = sym;
+      p.style.left = `${cx}px`;
+      p.style.top = `${cy}px`;
+      const angle = (-150 + idx * 30 + (Math.random() * 14 - 7)) * (Math.PI / 180);
+      const dist = 28 + Math.random() * 18;
+      p.style.setProperty('--bx', `${Math.cos(angle) * dist}px`);
+      p.style.setProperty('--by', `${Math.sin(angle) * dist}px`);
+      p.style.setProperty('--br', `${Math.round(Math.random() * 40 - 20)}deg`);
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 750);
+    });
+  }
+
+  function switchTab(tabId, evt = null) {
     document.querySelectorAll('.tab-panel').forEach((p) => {
       p.classList.toggle('active', p.id === tabId);
     });
+
+    let activeBtn = null;
     document.querySelectorAll('.nav-item').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.tab === tabId);
+      const isMatch = btn.dataset.tab === tabId;
+      btn.classList.toggle('active', isMatch);
+      if (isMatch) activeBtn = btn;
     });
+
+    const pill = document.getElementById('dock-pill');
+    if (pill && activeBtn) {
+      const idx = Number(activeBtn.dataset.index || 0);
+      pill.style.transform = `translateX(${idx * 100}%)`;
+    }
+
+    if (evt && activeBtn) {
+      spawnDockEffects(activeBtn, evt);
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -408,7 +454,7 @@
 
     // Bottom nav & jump tabs
     document.querySelectorAll('.nav-item').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', (e) => switchTab(btn.dataset.tab, e));
     });
     document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));

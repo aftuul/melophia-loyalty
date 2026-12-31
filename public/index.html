@@ -7,9 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>MELOPHIA — Loyalty Card</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/sf-pro-display" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -332,14 +330,15 @@
 
       <!-- Floating Pinky iOS Dock -->
       <nav class="bottom-nav" aria-label="Navigasi Utama">
-        <button type="button" class="nav-item active" data-tab="tab-card">
+        <div class="dock-pill" id="dock-pill" aria-hidden="true"></div>
+        <button type="button" class="nav-item active" data-tab="tab-card" data-index="0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="2" y="5" width="20" height="14" rx="3"/>
             <path d="M2 10h20"/>
           </svg>
           <span>Kartu</span>
         </button>
-        <button type="button" class="nav-item" data-tab="tab-rewards">
+        <button type="button" class="nav-item" data-tab="tab-rewards" data-index="1">
           <div class="nav-icon-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -348,14 +347,14 @@
           </div>
           <span>Hadiah</span>
         </button>
-        <button type="button" class="nav-item" data-tab="tab-history">
+        <button type="button" class="nav-item" data-tab="tab-history" data-index="2">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 7v5l3 2"/>
           </svg>
           <span>Riwayat</span>
         </button>
-        <button type="button" class="nav-item" data-tab="tab-guide">
+        <button type="button" class="nav-item" data-tab="tab-guide" data-index="3">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="8" r="4"/>
             <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>
